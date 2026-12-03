@@ -1,1 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ISBNバーコード読み取り</title>
+  <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/index.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    video {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 15px;
+    }
+    button {
+      padding: 14px 24px;
+      font-size: 18px;
+      margin: 10px;
+    }
+    #result {
+      font-size: 20px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <h2>ISBNバーコード読み取り</h2>
+  <button id="start">カメラを起動する</button>
+  <button id="stop">停止する</button>
+  <video id="video" autoplay muted playsinline></video>
+  <p id="result">バーコードをカメラに映してください。</p>
 
+  <script>
+    let controls = null;
+
+    document.getElementById('start').onclick = async () => {
+      try {
+        const reader = new ZXingBrowser.BrowserMultiFormatReader();
+        const video = document.getElementById('video');
+
+        controls = await reader.decodeFromVideoDevice(
+          undefined,
+          video,
+          (result, error) => {
+            if (result) {
+              const code = result.getText();
+
+              if (/^(978|979)\d{10}$/.test(code)) {
+                document.getElementById('result').textContent =
+                  'ISBN：' + code;
+
+                if (controls) {
+                  controls.stop();
+                  controls = null;
+                }
+              }
+            }
+          }
+        );
+      } catch (e) {
+        document.getElementById('result').textContent =
+          'エラー：' + e.message;
+      }
+    };
+
+    document.getElementById('stop').onclick = () => {
+      if (controls) {
+        controls.stop();
+        controls = null;
+      }
+    };
+  </script>
+</body>
+</html>
