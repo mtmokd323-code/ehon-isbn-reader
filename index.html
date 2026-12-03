@@ -67,12 +67,20 @@
                 const code = codeResult.getText();
 
                 if (/^(978|979)\d{10}$/.test(code)) {
-                  resultArea.textContent = 'ISBN：' + code;
-                  if (controls) {
-                    controls.stop();
-                    controls = null;
-                  }
-                }
+                 resultArea.textContent = 'ISBN：' + code;
+
+                 if (controls) {
+                   controls.stop();
+                   controls = null;
+                 }
+
+                 const appUrl = 'https://script.google.com/macros/s/AKfycbxKtpe-MW_e2JAJREdaUbPJQoA1QO56xsS4DQM8Cz8qQKHLHG_dB4N6o5G6tfROqLPKSA/exec';
+
+                 setTimeout(() => {
+                   window.location.href =
+                     appUrl + '?isbn=' + encodeURIComponent(code);
+                 }, 700);
+               }
               }
             }
           );
