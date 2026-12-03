@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ISBNバーコード読み取り</title>
-  <script src="https://unpkg.com/@zxing/browser@latest"></script>
+ 
   <style>
     body {
       font-family: sans-serif;
@@ -34,45 +34,6 @@
   <video id="video" autoplay muted playsinline></video>
   <p id="result">バーコードをカメラに映してください。</p>
 
-  <script>
-    let controls = null;
-
-    document.getElementById('start').onclick = async () => {
-      try {
-        const reader = new ZXingBrowser.BrowserMultiFormatReader();
-        const video = document.getElementById('video');
-
-        controls = await reader.decodeFromVideoDevice(
-          undefined,
-          video,
-          (result, error) => {
-            if (result) {
-              const code = result.getText();
-
-              if (/^(978|979)\d{10}$/.test(code)) {
-                document.getElementById('result').textContent =
-                  'ISBN：' + code;
-
-                if (controls) {
-                  controls.stop();
-                  controls = null;
-                }
-              }
-            }
-          }
-        );
-      } catch (e) {
-        document.getElementById('result').textContent =
-          'エラー：' + e.message;
-      }
-    };
-
-    document.getElementById('stop').onclick = () => {
-      if (controls) {
-        controls.stop();
-        controls = null;
-      }
-    };
-  </script>
+  <script src="https://unpkg.com/@zxing/browser@latest"></script>
 </body>
 </html>
