@@ -34,6 +34,69 @@
   <video id="video" autoplay muted playsinline></video>
   <p id="result">バーコードをカメラに映してください。</p>
 
-  <script src="https://unpkg.com/@zxing/browser@latest"></script>
+  <script type="module">
+  const resultArea = document.getElementById('result');
+
+  async function initialize() {
+    try {
+      resultArea.textContent = '読み取り機能を準備しています...';
+
+      const module = await import(
+        'https://esm.sh/@zxing/browser@0.1.5?bundle'
+      );
+
+      const BrowserMultiFormatReader =
+        module.BrowserMultiFormatReader;
+
+      if (!BrowserMultiFormatReader) {
+        throw new Error('読み取り機能を取得できませんでした。');
+      }
+
+      const reader = new BrowserMultiFormatReader();
+      let controls = null;
+
+      document.getElementById('start').onclick = async () => {
+        try {
+          resultArea.textContent = 'カメラを起動しています...';
+
+          controls = await reader.decodeFromVideoDevice(
+            undefined,
+            document.getElementById('video'),
+            (codeResult, error) => {
+              if (codeResult) {
+                const code = codeResult.getText();
+
+                if (/^(978|979)\d{10}$/.test(code)) {
+                  resultArea.textContent = 'ISBN：' + code;
+                  if (controls) {
+                    controls.stop();
+                    controls = null;
+                  }
+                }
+              }
+            }
+          );
+        } catch (e) {
+          resultArea.textContent = 'カメラエラー：' + String(e);
+        }
+      };
+
+      document.getElementById('stop').onclick = () => {
+        if (controls) {
+          controls.stop();
+          controls = null;
+        }
+        resultArea.textContent = '読み取りを停止しました。';
+      };
+
+      resultArea.textContent = 'バーコードをカメラに映してください。';
+
+    } catch (e) {
+      resultArea.textContent = '読み込みエラー：' + String(e);
+    }
+  }
+
+  initialize();
+</script>
 </body>
 </html>
